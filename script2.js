@@ -23,15 +23,16 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // ================= КОНФИГУРАЦИЯ =================
-// 🚨 ВСТАВЬТЕ СЮДА ВАШИ КЛЮЧИ ИЗ FIREBASE CONSOLE (Проект eirion-e33e6)
+// Ключи взяты с вашего скриншота
 const firebaseConfig = {
-    apiKey: "AIzaSy...", // ЗАМЕНИТЕ НА ВАШ КЛЮЧ
+    apiKey: "AIzaSyBFqj14hDzC5gMYhjiGRei3ieOKkl12jkk",
     authDomain: "eirion-e33e6.firebaseapp.com",
-    databaseURL: "https://eirion-e33e6-default-rtdb.firebaseio.com", 
+    databaseURL: "https://eirion-e33e6-default-rtdb.firebaseio.com",
     projectId: "eirion-e33e6",
     storageBucket: "eirion-e33e6.firebasestorage.app",
-    messagingSenderId: "123456789", // ЗАМЕНИТЕ
-    appId: "1:123456789:web:abcdef" // ЗАМЕНИТЕ
+    messagingSenderId: "124485171591",
+    appId: "1:124485171591:web:aa381f08f75c4a5994bb22",
+    measurementId: "G-2ZFNT68R04"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -65,10 +66,10 @@ async function loginWithProvider(provider, usePopup = false) {
         alert("Этот способ входа не включён в Firebase Console.");
         break;
       case "auth/unauthorized-domain":
-        alert("Домен не авторизован в Firebase Console.");
+        alert("Домен не авторизован в Firebase Console (Authorized domains).");
         break;
       case "auth/network-request-failed":
-        alert("Ошибка сети. Проверьте интернет или отключите VPN.");
+        alert("Ошибка сети. Проверьте интернет или отключите VPN/блокировщики.");
         break;
       default:
         alert(`Ошибка: ${error.message}`);
