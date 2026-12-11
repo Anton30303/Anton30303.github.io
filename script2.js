@@ -1,5 +1,5 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
+// Используем стабильную версию Firebase SDK 10.12.2 для избежания ошибок кодировки
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth,
   GithubAuthProvider,
@@ -14,29 +14,28 @@ import {
   sendSignInLinkToEmail,
   isSignInWithEmailLink,
   signInWithEmailLink
-} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getDatabase,
   ref,
   push,
   onValue,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js";
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // ================= КОНФИГУРАЦИЯ =================
-// ⚠️ ВАЖНО: Замените эти данные на свои ключи из проекта eirion-e33e6
+// ⚠️ ВАЖНО: Убедитесь, что здесь ваши реальные ключи от проекта eirion-e33e6
 const firebaseConfig = {
-    apiKey: "ВАШ_API_KEY_ИЗ_EIRION",
+    apiKey: "ВАШ_API_KEY", // Вставьте ваш ключ
     authDomain: "eirion-e33e6.firebaseapp.com",
-    databaseURL: "https://eirion-e33e6-default-rtdb.firebaseio.com", // Проверьте регион! Если europe-west1, то URL будет другим
+    databaseURL: "https://eirion-e33e6-default-rtdb.firebaseio.com", // Проверьте регион!
     projectId: "eirion-e33e6",
     storageBucket: "eirion-e33e6.firebasestorage.app",
-    messagingSenderId: "ВАШ_MESSAGING_SENDER_ID",
-    appId: "ВАШ_APP_ID"
+    messagingSenderId: "ВАШ_MESSAGING_SENDER_ID", // Вставьте ваш ID
+    appId: "ВАШ_APP_ID" // Вставьте ваш App ID
 };
 
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
@@ -66,12 +65,15 @@ async function loginWithProvider(provider, usePopup = false) {
         break;
       case "auth/popup-closed-by-user":
       case "auth/cancelled-popup-request":
-        break; // Игнорируем
+        break; 
       case "auth/operation-not-allowed":
         alert("Этот способ входа не включён в Firebase Console.");
         break;
       case "auth/unauthorized-domain":
         alert("Домен не авторизован в Firebase Console (Authorized domains).");
+        break;
+      case "auth/network-request-failed":
+        alert("Ошибка сети. Проверьте подключение к интернету или отключите VPN/блокировщики.");
         break;
       default:
         alert(`Ошибка входа: ${error.message}`);
@@ -100,7 +102,7 @@ if (githubModeSelect) {
 
 // Google
 document.getElementById("google-login-btn")?.addEventListener("click", () => {
-  loginWithProvider(new GoogleAuthProvider(), true); // true = использовать popup
+  loginWithProvider(new GoogleAuthProvider(), true); // Используем popup
 });
 
 // Обработка возврата после редиректа
@@ -110,7 +112,7 @@ getRedirectResult(auth)
   })
   .catch((error) => {
     console.error("Ошибка после редиректа:", error.code, error.message);
-    if (error.code !== 'auth/popup-closed-by-user') {
+    if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
       alert("Ошибка после возврата: " + error.message);
     }
   });
@@ -182,7 +184,7 @@ document.getElementById("passwordless-btn")?.addEventListener("click", async () 
   }
 
   const actionCodeSettings = {
-    url: "https://anton30303.github.io/", // Ссылка для возврата после клика по письму
+    url: "https://anton30303.github.io/",
     handleCodeInApp: true
   };
 
