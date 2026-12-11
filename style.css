@@ -1,76 +1,119 @@
-* {
+/* ============================================================
+   RESET & ПЕРЕМЕННЫЕ
+   ============================================================ */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
 :root {
-  --neon-cyan: #00f0ff;
-  --neon-pink: #ff2bd6;
-  --neon-purple: #a855ff;
-  --bg-dark: #05010f;
+  /* Неоновая палитра */
+  --cyan: #00f0ff;
+  --cyan-dim: rgba(0, 240, 255, 0.15);
+  --pink: #ff2bd6;
+  --pink-dim: rgba(255, 43, 214, 0.15);
+  --purple: #a855ff;
+  --purple-dim: rgba(168, 85, 255, 0.15);
+
+  /* Фоны */
+  --bg-0: #03000a;
+  --bg-1: #0a0519;
+  --bg-2: rgba(10, 5, 25, 0.72);
+  --bg-3: rgba(0, 0, 0, 0.55);
+
+  /* Текст */
+  --fg: #e0e0ff;
+  --fg-muted: rgba(224, 224, 255, 0.55);
+
+  /* Радиусы и тени */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --glow-cyan: 0 0 18px rgba(0, 240, 255, 0.55);
+  --glow-pink: 0 0 18px rgba(255, 43, 214, 0.55);
+  --glow-purple: 0 0 18px rgba(168, 85, 255, 0.55);
+
+  /* Тайминги */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============================================================
+   БАЗА
+   ============================================================ */
+html, body {
+  min-height: 100vh;
 }
 
 body {
-  min-height: 100vh;
-  background: radial-gradient(circle at 50% 20%, #1a0033 0%, var(--bg-dark) 60%, #000 100%);
-  font-family: 'Courier New', monospace;
-  color: #e0e0ff;
-  overflow-x: hidden;
   position: relative;
+  background:
+    radial-gradient(circle at 50% 0%, #1a0033 0%, var(--bg-1) 45%, var(--bg-0) 100%);
+  font-family: 'Courier New', ui-monospace, monospace;
+  color: var(--fg);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Сетка на фоне (ретро-эффект) */
+/* Сетка на фоне */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(0, 240, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 240, 255, 0.06) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
   pointer-events: none;
   z-index: 0;
+  mask-image: radial-gradient(circle at 50% 40%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at 50% 40%, #000 30%, transparent 80%);
 }
 
 /* Свечение снизу */
 body::after {
   content: "";
   position: fixed;
-  bottom: -30%;
+  bottom: -35%;
   left: 50%;
   transform: translateX(-50%);
-  width: 120%;
-  height: 60%;
-  background: radial-gradient(ellipse at center, rgba(255, 43, 214, 0.25), transparent 70%);
+  width: 130%;
+  height: 65%;
+  background: radial-gradient(ellipse at center, rgba(255, 43, 214, 0.28), transparent 70%);
   pointer-events: none;
   z-index: 0;
+  filter: blur(20px);
 }
 
-/* ===== Заголовок «Вход» ===== */
-
+/* ============================================================
+   ЗАГОЛОВОК
+   ============================================================ */
 #login-title {
   position: fixed;
-  top: 8%;
+  top: 6vh;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 28px;
-  letter-spacing: 6px;
+  font-size: clamp(20px, 4vw, 30px);
+  letter-spacing: 0.35em;
   text-transform: uppercase;
-  color: var(--neon-cyan);
-  text-shadow: 0 0 12px var(--neon-cyan), 0 0 30px var(--neon-cyan);
+  color: var(--cyan);
+  text-shadow: 0 0 14px var(--cyan), 0 0 40px rgba(0, 240, 255, 0.6);
   z-index: 8;
-  transition: opacity 0.5s ease;
   white-space: nowrap;
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
 }
 
 body.logged-in #login-title {
   opacity: 0;
+  transform: translate(-50%, -20px);
   pointer-events: none;
 }
 
-/* ===== Контейнер входа ===== */
-
+/* ============================================================
+   КОНТЕЙНЕР ВХОДА
+   ============================================================ */
 #auth-block {
   position: fixed;
   top: 50%;
@@ -78,38 +121,44 @@ body.logged-in #login-title {
   transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   align-items: center;
   z-index: 10;
-  max-height: 80vh;
+  max-height: 85vh;
   overflow-y: auto;
-  padding: 10px;
-  transition: top 0.8s cubic-bezier(0.65, 0, 0.35, 1),
-              transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+  padding: 12px;
+  transition:
+    top 0.7s var(--ease),
+    transform 0.7s var(--ease),
+    max-height 0.7s var(--ease);
 }
 
 body.logged-in #auth-block {
-  top: 0;
+  top: 16px;
   transform: translate(-50%, 0);
-  padding: 16px;
-  max-height: 40vh;
+  max-height: 38vh;
+  padding: 12px 16px;
+  gap: 10px;
 }
 
-/* ===== Блок данных после входа ===== */
-
+/* ============================================================
+   БЛОК ДАННЫХ ПОСЛЕ ВХОДА
+   ============================================================ */
 #app-content {
   position: fixed;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(0.9);
-  width: min(90vw, 520px);
+  transform: translate(-50%, -50%) scale(0.94);
+  width: min(92vw, 560px);
   display: flex;
   flex-direction: column;
   gap: 20px;
   z-index: 9;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s;
+  transition:
+    opacity 0.6s var(--ease) 0.25s,
+    transform 0.6s var(--ease) 0.25s;
 }
 
 body.logged-in #app-content {
@@ -118,99 +167,122 @@ body.logged-in #app-content {
   pointer-events: auto;
 }
 
-/* ===== Кнопки ===== */
-
+/* ============================================================
+   КНОПКИ
+   ============================================================ */
 button {
-  padding: 16px 32px;
-  font-size: 18px;
-  font-family: 'Courier New', monospace;
-  font-weight: bold;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--neon-cyan);
-  background: transparent;
-  border: 2px solid var(--neon-cyan);
-  border-radius: 4px;
-  cursor: pointer;
   position: relative;
-  transition: all 0.25s ease;
-  box-shadow: 0 0 8px var(--neon-cyan), inset 0 0 8px rgba(0, 240, 255, 0.2);
-  text-shadow: 0 0 8px var(--neon-cyan);
+  padding: 14px 28px;
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  background: transparent;
+  border: 2px solid var(--cyan);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  overflow: hidden;
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
+  box-shadow: var(--glow-cyan), inset 0 0 10px rgba(0, 240, 255, 0.12);
+  transition:
+    background 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    transform 0.15s var(--ease),
+    color 0.25s var(--ease);
 }
 
 button:hover {
-  background: rgba(0, 240, 255, 0.1);
-  box-shadow: 0 0 20px var(--neon-cyan), inset 0 0 15px rgba(0, 240, 255, 0.3);
+  background: var(--cyan-dim);
+  box-shadow: 0 0 26px rgba(0, 240, 255, 0.75), inset 0 0 16px rgba(0, 240, 255, 0.25);
   transform: translateY(-2px);
 }
 
 button:active {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.99);
 }
 
-/* Кнопка выхода — розовый неон */
+button:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
+
+/* Кнопка выхода */
 #logout-btn {
   align-self: flex-end;
-  color: var(--neon-pink);
-  border-color: var(--neon-pink);
-  box-shadow: 0 0 8px var(--neon-pink), inset 0 0 8px rgba(255, 43, 214, 0.2);
-  text-shadow: 0 0 8px var(--neon-pink);
   padding: 10px 20px;
-  font-size: 14px;
+  font-size: 13px;
+  color: var(--pink);
+  border-color: var(--pink);
+  text-shadow: 0 0 8px var(--pink);
+  box-shadow: var(--glow-pink), inset 0 0 8px rgba(255, 43, 214, 0.15);
 }
 
 #logout-btn:hover {
-  background: rgba(255, 43, 214, 0.1);
-  box-shadow: 0 0 20px var(--neon-pink), inset 0 0 15px rgba(255, 43, 214, 0.3);
+  background: var(--pink-dim);
+  box-shadow: 0 0 26px rgba(255, 43, 214, 0.8), inset 0 0 16px rgba(255, 43, 214, 0.3);
 }
 
-/* Кнопка "Войти через Email" — фиолетовый неон */
+/* Кнопка "Войти через Email" */
 #email-toggle-btn {
-  color: var(--neon-purple);
-  border-color: var(--neon-purple);
-  box-shadow: 0 0 8px var(--neon-purple), inset 0 0 8px rgba(168, 85, 255, 0.2);
-  text-shadow: 0 0 8px var(--neon-purple);
+  color: var(--purple);
+  border-color: var(--purple);
+  text-shadow: 0 0 8px var(--purple);
+  box-shadow: var(--glow-purple), inset 0 0 8px rgba(168, 85, 255, 0.15);
 }
 
 #email-toggle-btn:hover {
-  background: rgba(168, 85, 255, 0.12);
-  box-shadow: 0 0 20px var(--neon-purple), inset 0 0 15px rgba(168, 85, 255, 0.3);
+  background: var(--purple-dim);
+  box-shadow: 0 0 26px rgba(168, 85, 255, 0.8), inset 0 0 16px rgba(168, 85, 255, 0.3);
 }
 
-/* ===== Строка входа через GitHub: select + кнопка ===== */
+/* Кнопка "Войти без пароля" */
+#passwordless-btn {
+  color: var(--pink);
+  border-color: var(--pink);
+  text-shadow: 0 0 8px var(--pink);
+  box-shadow: var(--glow-pink), inset 0 0 8px rgba(255, 43, 214, 0.15);
+}
 
+#passwordless-btn:hover {
+  background: var(--pink-dim);
+  box-shadow: 0 0 26px rgba(255, 43, 214, 0.8), inset 0 0 16px rgba(255, 43, 214, 0.3);
+}
+
+/* ============================================================
+   СТРОКА GITHUB: SELECT + КНОПКА
+   ============================================================ */
 .github-login-row {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  align-items: stretch;
-  width: min(90vw, 360px);
+  width: min(90vw, 380px);
 }
 
-/* Выпадающий список выбора способа входа — в стиле #email-panel */
 #github-login-mode {
   width: 100%;
-  padding: 14px 38px 14px 16px;
+  padding: 13px 42px 13px 16px;
+  font-family: inherit;
   font-size: 13px;
-  font-family: 'Courier New', monospace;
-  font-weight: bold;
-  letter-spacing: 1px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--neon-cyan);
-  background-color: rgba(10, 5, 25, 0.85);
-  border: 2px solid var(--neon-purple);
-  border-radius: 8px;
+  color: var(--cyan);
+  background-color: var(--bg-2);
+  border: 2px solid var(--purple);
+  border-radius: var(--radius-md);
   outline: none;
   cursor: pointer;
-  box-shadow: 0 0 25px rgba(168, 85, 255, 0.5), inset 0 0 20px rgba(168, 85, 255, 0.1);
-  backdrop-filter: blur(6px);
-  transition: all 0.25s ease;
+  box-shadow: var(--glow-purple), inset 0 0 18px rgba(168, 85, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
   appearance: none;
   -webkit-appearance: none;
-  -moz-appearance: none;
   background-image:
-    linear-gradient(45deg, transparent 50%, var(--neon-cyan) 50%),
-    linear-gradient(135deg, var(--neon-cyan) 50%, transparent 50%);
+    linear-gradient(45deg, transparent 50%, var(--cyan) 50%),
+    linear-gradient(135deg, var(--cyan) 50%, transparent 50%);
   background-position:
     calc(100% - 20px) calc(50% - 2px),
     calc(100% - 14px) calc(50% - 2px);
@@ -218,235 +290,255 @@ button:active {
   background-repeat: no-repeat;
 }
 
-#github-login-mode:hover {
-  background-color: rgba(168, 85, 255, 0.15);
-  border-color: var(--neon-cyan);
-  box-shadow: 0 0 25px rgba(0, 240, 255, 0.45), inset 0 0 20px rgba(0, 240, 255, 0.15);
+#github-login-mode:hover,
+#github-login-mode:focus-visible {
+  border-color: var(--cyan);
+  box-shadow: 0 0 26px rgba(0, 240, 255, 0.6), inset 0 0 20px rgba(0, 240, 255, 0.15);
 }
 
-#github-login-mode:focus {
-  border-color: var(--neon-cyan);
-  box-shadow: 0 0 25px rgba(0, 240, 255, 0.6), inset 0 0 20px rgba(0, 240, 255, 0.2);
-}
-
-/* Опции внутри select — тёмный фон, чтобы читалось */
 #github-login-mode option {
-  background: #0a0519;
-  color: var(--neon-cyan);
-  font-family: 'Courier New', monospace;
-  padding: 8px;
+  background: var(--bg-1);
+  color: var(--cyan);
 }
 
-/* Кнопка GitHub внутри строки — на всю ширину, как кнопки в #email-panel */
 .github-login-row #github-login-btn {
   width: 100%;
   padding: 14px 20px;
-  font-size: 16px;
 }
 
-/* ===== Панель входа через Email ===== */
-
+/* ============================================================
+   ПАНЕЛЬ EMAIL
+   ============================================================ */
 #email-panel {
   display: none;
   flex-direction: column;
   gap: 14px;
   padding: 24px;
-  width: min(90vw, 360px);
-  background: rgba(10, 5, 25, 0.85);
-  border: 2px solid var(--neon-purple);
-  border-radius: 8px;
-  box-shadow: 0 0 25px rgba(168, 85, 255, 0.5), inset 0 0 20px rgba(168, 85, 255, 0.1);
-  backdrop-filter: blur(6px);
+  width: min(90vw, 380px);
+  background: var(--bg-2);
+  border: 2px solid var(--purple);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glow-purple), inset 0 0 24px rgba(168, 85, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   z-index: 11;
+  animation: panelIn 0.35s var(--ease) both;
 }
 
-/* Панель показывается при добавлении класса */
 #email-panel.open {
   display: flex;
 }
 
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 #email-panel h3 {
-  font-size: 14px;
-  letter-spacing: 3px;
+  font-size: 13px;
+  letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: var(--neon-purple);
-  text-shadow: 0 0 10px var(--neon-purple);
+  color: var(--purple);
+  text-shadow: 0 0 10px var(--purple);
   text-align: center;
   margin-bottom: 4px;
 }
 
-#email-panel input {
+#email-panel input,
+#add-form input {
+  width: 100%;
   padding: 12px 14px;
+  font-family: inherit;
   font-size: 15px;
-  font-family: 'Courier New', monospace;
-  color: var(--neon-cyan);
-  background: rgba(0, 0, 0, 0.5);
-  border: 2px solid var(--neon-cyan);
-  border-radius: 4px;
+  color: var(--cyan);
+  background: var(--bg-3);
+  border: 2px solid var(--cyan);
+  border-radius: var(--radius-sm);
   outline: none;
-  box-shadow: inset 0 0 8px rgba(0, 240, 255, 0.2);
-  transition: box-shadow 0.25s ease;
+  box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.12);
+  transition: box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
 }
 
-#email-panel input::placeholder {
-  color: rgba(0, 240, 255, 0.5);
-  letter-spacing: 1px;
+#email-panel input::placeholder,
+#add-form input::placeholder {
+  color: rgba(0, 240, 255, 0.4);
+  letter-spacing: 0.05em;
 }
 
-#email-panel input:focus {
-  box-shadow: 0 0 15px var(--neon-cyan), inset 0 0 10px rgba(0, 240, 255, 0.3);
+#email-panel input:focus,
+#add-form input:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 18px rgba(255, 43, 214, 0.55), inset 0 0 12px rgba(255, 43, 214, 0.2);
 }
 
 #email-panel button {
-  padding: 12px 20px;
-  font-size: 14px;
+  padding: 11px 18px;
+  font-size: 13px;
 }
 
-/* Кнопка «Назад» в панели email */
+/* Кнопка «Назад» */
 .back-btn {
   align-self: flex-start;
   padding: 8px 14px;
   font-size: 12px;
-  letter-spacing: 1px;
-  color: var(--neon-pink);
-  border-color: var(--neon-pink);
-  box-shadow: 0 0 6px var(--neon-pink), inset 0 0 6px rgba(255, 43, 214, 0.2);
-  text-shadow: 0 0 6px var(--neon-pink);
+  letter-spacing: 0.1em;
+  color: var(--pink);
+  border-color: var(--pink);
+  text-shadow: 0 0 6px var(--pink);
+  box-shadow: var(--glow-pink), inset 0 0 6px rgba(255, 43, 214, 0.2);
   background: transparent;
 }
 
 .back-btn:hover {
-  background: rgba(255, 43, 214, 0.1);
-  box-shadow: 0 0 15px var(--neon-pink), inset 0 0 10px rgba(255, 43, 214, 0.3);
+  background: var(--pink-dim);
+  box-shadow: 0 0 18px rgba(255, 43, 214, 0.8), inset 0 0 12px rgba(255, 43, 214, 0.3);
   transform: translateY(-1px);
 }
 
-/* Кнопка "Войти без пароля" — розовый неон */
-#passwordless-btn {
-  color: var(--neon-pink);
-  border-color: var(--neon-pink);
-  box-shadow: 0 0 8px var(--neon-pink), inset 0 0 8px rgba(255, 43, 214, 0.2);
-  text-shadow: 0 0 8px var(--neon-pink);
-}
-
-#passwordless-btn:hover {
-  background: rgba(255, 43, 214, 0.1);
-  box-shadow: 0 0 20px var(--neon-pink), inset 0 0 15px rgba(255, 43, 214, 0.3);
-}
-
-/* Кнопка регистрации — бирюзовый неон */
-#email-register-btn {
-  color: var(--neon-cyan);
-  border-color: var(--neon-cyan);
-}
-
 #email-panel-msg {
-  font-size: 13px;
-  color: var(--neon-cyan);
-  text-align: center;
   min-height: 18px;
-  letter-spacing: 1px;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  text-align: center;
+  color: var(--cyan);
 }
 
-/* ===== Скрываем кнопки соцсетей, когда панель email открыта ===== */
-
-#auth-block:has(#email-panel.open) #github-login-btn,
-#auth-block:has(#email-panel.open) .github-login-row,
-#auth-block:has(#email-panel.open) #google-login-btn,
-#auth-block:has(#email-panel.open) #email-toggle-btn {
+/* Скрытие кнопок соцсетей, когда панель email открыта */
+#auth-block.email-open #github-login-row,
+#auth-block.email-open .github-login-row,
+#auth-block.email-open #github-login-btn,
+#auth-block.email-open #google-login-btn,
+#auth-block.email-open #email-toggle-btn {
   display: none;
 }
 
-/* ===== Форма ===== */
-
+/* ============================================================
+   ФОРМА ДОБАВЛЕНИЯ
+   ============================================================ */
 #add-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 24px;
-  background: rgba(10, 5, 25, 0.7);
-  border: 2px solid var(--neon-purple);
-  border-radius: 8px;
-  box-shadow: 0 0 20px rgba(168, 85, 255, 0.4), inset 0 0 20px rgba(168, 85, 255, 0.1);
-  backdrop-filter: blur(4px);
-}
-
-#add-form input {
-  padding: 12px 14px;
-  font-size: 16px;
-  font-family: 'Courier New', monospace;
-  color: var(--neon-cyan);
-  background: rgba(0, 0, 0, 0.5);
-  border: 2px solid var(--neon-cyan);
-  border-radius: 4px;
-  outline: none;
-  box-shadow: inset 0 0 8px rgba(0, 240, 255, 0.2);
-  transition: box-shadow 0.25s ease;
-}
-
-#add-form input::placeholder {
-  color: rgba(0, 240, 255, 0.5);
-  letter-spacing: 1px;
-}
-
-#add-form input:focus {
-  box-shadow: 0 0 15px var(--neon-cyan), inset 0 0 10px rgba(0, 240, 255, 0.3);
+  background: var(--bg-2);
+  border: 2px solid var(--purple);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glow-purple), inset 0 0 24px rgba(168, 85, 255, 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 #add-form button {
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
-/* ===== Список ===== */
-
+/* ============================================================
+   ЗАГОЛОВКИ И СПИСОК
+   ============================================================ */
 h3 {
-  font-size: 16px;
-  letter-spacing: 3px;
+  font-size: 15px;
+  letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: var(--neon-pink);
-  text-shadow: 0 0 10px var(--neon-pink);
+  color: var(--pink);
+  text-shadow: 0 0 12px var(--pink);
   text-align: center;
 }
 
 #items-list {
   list-style: none;
-  max-height: 220px;
+  max-height: 260px;
   overflow-y: auto;
   padding: 16px;
-  background: rgba(10, 5, 25, 0.7);
-  border: 2px solid var(--neon-cyan);
-  border-radius: 8px;
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.3), inset 0 0 15px rgba(0, 240, 255, 0.1);
+  background: var(--bg-2);
+  border: 2px solid var(--cyan);
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.35), inset 0 0 18px rgba(0, 240, 255, 0.06);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 #items-list li {
-  padding: 8px 10px;
-  margin-bottom: 6px;
-  border-left: 3px solid var(--neon-purple);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-left: 3px solid var(--purple);
+  border-radius: 4px;
   color: #cfe9ff;
   font-size: 15px;
-  background: rgba(168, 85, 255, 0.06);
-  transition: background 0.2s ease;
+  background: rgba(168, 85, 255, 0.07);
+  transition: background 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
 #items-list li:hover {
   background: rgba(168, 85, 255, 0.18);
+  transform: translateX(2px);
 }
 
 #items-list li:last-child {
   margin-bottom: 0;
 }
 
-/* Скроллбар */
-#items-list::-webkit-scrollbar {
-  width: 6px;
+/* ============================================================
+   СКРОЛЛБАР
+   ============================================================ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--pink) rgba(255, 43, 214, 0.1);
 }
 
-#items-list::-webkit-scrollbar-thumb {
-  background: var(--neon-pink);
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--pink);
   border-radius: 3px;
 }
 
-#items-list::-webkit-scrollbar-track {
+*::-webkit-scrollbar-track {
   background: rgba(255, 43, 214, 0.1);
+  border-radius: 3px;
+}
+
+/* ============================================================
+   АДАПТИВНОСТЬ
+   ============================================================ */
+@media (max-width: 640px) {
+  #login-title {
+    top: 3vh;
+    letter-spacing: 0.2em;
+  }
+
+  #auth-block {
+    width: 100%;
+    padding: 16px;
+  }
+
+  body.logged-in #auth-block {
+    max-height: 30vh;
+  }
+
+  #app-content {
+    width: 94vw;
+  }
+
+  button {
+    padding: 13px 20px;
+    font-size: 14px;
+  }
+
+  #email-panel,
+  #add-form {
+    padding: 18px;
+  }
+}
+
+/* Уважение к reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
 }
