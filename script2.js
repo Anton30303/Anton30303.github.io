@@ -1,4 +1,3 @@
-// Используем стабильную версию Firebase SDK 10.12.2 для избежания ошибок кодировки
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth,
@@ -24,30 +23,27 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // ================= КОНФИГУРАЦИЯ =================
-// ⚠️ ВАЖНО: Убедитесь, что здесь ваши реальные ключи от проекта eirion-e33e6
+// 🚨 ВСТАВЬТЕ СЮДА ВАШИ КЛЮЧИ ИЗ FIREBASE CONSOLE (Проект eirion-e33e6)
 const firebaseConfig = {
-    apiKey: "ВАШ_API_KEY", // Вставьте ваш ключ
+    apiKey: "AIzaSy...", // ЗАМЕНИТЕ НА ВАШ КЛЮЧ
     authDomain: "eirion-e33e6.firebaseapp.com",
-    databaseURL: "https://eirion-e33e6-default-rtdb.firebaseio.com", // Проверьте регион!
+    databaseURL: "https://eirion-e33e6-default-rtdb.firebaseio.com", 
     projectId: "eirion-e33e6",
     storageBucket: "eirion-e33e6.firebasestorage.app",
-    messagingSenderId: "ВАШ_MESSAGING_SENDER_ID", // Вставьте ваш ID
-    appId: "ВАШ_APP_ID" // Вставьте ваш App ID
+    messagingSenderId: "123456789", // ЗАМЕНИТЕ
+    appId: "1:123456789:web:abcdef" // ЗАМЕНИТЕ
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-// DOM Элементы
 const emailToggleBtn = document.getElementById("email-toggle-btn");
 const emailPanel = document.getElementById("email-panel");
 const emailInput = document.getElementById("email-link-input");
 const passwordInput = document.getElementById("password-input");
 const emailMsg = document.getElementById("email-panel-msg");
 const emailBackBtn = document.getElementById("email-back-btn");
-
-// ================= ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ =================
 
 async function loginWithProvider(provider, usePopup = false) {
   try {
@@ -58,7 +54,6 @@ async function loginWithProvider(provider, usePopup = false) {
     }
   } catch (error) {
     console.error("Ошибка входа:", error.code, error.message);
-    
     switch (error.code) {
       case "auth/popup-blocked":
         alert("Браузер заблокировал всплывающее окно. Разрешите popup или выберите вход без окна.");
@@ -70,62 +65,41 @@ async function loginWithProvider(provider, usePopup = false) {
         alert("Этот способ входа не включён в Firebase Console.");
         break;
       case "auth/unauthorized-domain":
-        alert("Домен не авторизован в Firebase Console (Authorized domains).");
+        alert("Домен не авторизован в Firebase Console.");
         break;
       case "auth/network-request-failed":
-        alert("Ошибка сети. Проверьте подключение к интернету или отключите VPN/блокировщики.");
+        alert("Ошибка сети. Проверьте интернет или отключите VPN.");
         break;
       default:
-        alert(`Ошибка входа: ${error.message}`);
+        alert(`Ошибка: ${error.message}`);
     }
   }
 }
 
-// ================= ОБРАБОТЧИКИ КНОПОК ВХОДА =================
-
-// GitHub (с выбором popup/redirect)
 document.getElementById("github-login-btn")?.addEventListener("click", () => {
   const modeSelect = document.getElementById("github-login-mode");
-  const usePopup = modeSelect && modeSelect.value === "popup";
-  loginWithProvider(new GithubAuthProvider(), usePopup);
+  loginWithProvider(new GithubAuthProvider(), modeSelect && modeSelect.value === "popup");
 });
 
-// Восстановление выбора режима GitHub
 const githubModeSelect = document.getElementById("github-login-mode");
 if (githubModeSelect) {
   const saved = localStorage.getItem("githubLoginMode");
   if (saved === "popup" || saved === "redirect") githubModeSelect.value = saved;
-  githubModeSelect.addEventListener("change", () => {
-    localStorage.setItem("githubLoginMode", githubModeSelect.value);
-  });
+  githubModeSelect.addEventListener("change", () => localStorage.setItem("githubLoginMode", githubModeSelect.value));
 }
 
-// Google
 document.getElementById("google-login-btn")?.addEventListener("click", () => {
-  loginWithProvider(new GoogleAuthProvider(), true); // Используем popup
+  loginWithProvider(new GoogleAuthProvider(), true);
 });
 
-// Обработка возврата после редиректа
-getRedirectResult(auth)
-  .then((result) => {
-    if (result) console.log("Вход после редиректа выполнен:", result.user);
-  })
-  .catch((error) => {
-    console.error("Ошибка после редиректа:", error.code, error.message);
-    if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
-      alert("Ошибка после возврата: " + error.message);
-    }
-  });
-
-// ================= ПАНЕЛЬ EMAIL =================
+getRedirectResult(auth).catch((error) => {
+  console.error("Ошибка после редиректа:", error.code, error.message);
+});
 
 if (emailToggleBtn && emailPanel) {
   emailToggleBtn.addEventListener("click", () => {
     emailPanel.classList.toggle("open");
-    document.getElementById("auth-block")?.classList.toggle(
-      "email-open", 
-      emailPanel.classList.contains("open")
-    );
+    document.getElementById("auth-block")?.classList.toggle("email-open", emailPanel.classList.contains("open"));
   });
 }
 
@@ -137,93 +111,50 @@ if (emailBackBtn && emailPanel) {
   });
 }
 
-// Регистрация по Email
 document.getElementById("email-register-btn")?.addEventListener("click", async () => {
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
-
-  if (!email || !password) {
-    emailMsg.textContent = "Введите email и пароль";
-    return;
-  }
-
+  const email = emailInput.value.trim(), password = passwordInput.value;
+  if (!email || !password) return emailMsg.textContent = "Введите email и пароль";
   try {
     await createUserWithEmailAndPassword(auth, email, password);
-    console.log("Аккаунт создан и выполнен вход");
   } catch (error) {
-    console.error("Ошибка регистрации:", error.code);
     emailMsg.textContent = `Ошибка: ${error.message}`;
   }
 });
 
-// Вход по Email и паролю
 document.getElementById("email-password-login-btn")?.addEventListener("click", async () => {
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
-
-  if (!email || !password) {
-    emailMsg.textContent = "Введите email и пароль";
-    return;
-  }
-
+  const email = emailInput.value.trim(), password = passwordInput.value;
+  if (!email || !password) return emailMsg.textContent = "Введите email и пароль";
   try {
     await signInWithEmailAndPassword(auth, email, password);
-    console.log("Вход по паролю выполнен");
   } catch (error) {
-    console.error("Ошибка входа:", error.code);
     emailMsg.textContent = `Ошибка: ${error.message}`;
   }
 });
 
-// Вход без пароля (Email Link)
 document.getElementById("passwordless-btn")?.addEventListener("click", async () => {
   const email = emailInput.value.trim();
-  if (!email) {
-    emailMsg.textContent = "Введите email";
-    return;
-  }
-
-  const actionCodeSettings = {
-    url: "https://anton30303.github.io/",
-    handleCodeInApp: true
-  };
-
+  if (!email) return emailMsg.textContent = "Введите email";
   try {
-    await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+    await sendSignInLinkToEmail(auth, email, { url: "https://anton30303.github.io/", handleCodeInApp: true });
     window.localStorage.setItem("emailForSignIn", email);
-    emailMsg.textContent = "Ссылка для входа отправлена! Проверьте почту.";
+    emailMsg.textContent = "Ссылка для входа отправлена!";
   } catch (error) {
-    console.error("Ошибка отправки ссылки:", error.code);
     emailMsg.textContent = `Ошибка: ${error.message}`;
   }
 });
 
-// Завершение входа по ссылке
 if (isSignInWithEmailLink(auth, window.location.href)) {
-  let email = window.localStorage.getItem("emailForSignIn");
-  if (!email) {
-    email = window.prompt("Подтвердите ваш Email для входа");
-  }
+  let email = window.localStorage.getItem("emailForSignIn") || window.prompt("Подтвердите ваш Email для входа");
   if (email) {
     signInWithEmailLink(auth, email, window.location.href)
-      .then(() => {
-        window.localStorage.removeItem("emailForSignIn");
-        console.log("Вход по ссылке выполнен");
-      })
-      .catch((error) => {
-        console.error("Ошибка входа по ссылке:", error.code);
-        alert("Ошибка входа по ссылке: " + error.message);
-      });
+      .then(() => window.localStorage.removeItem("emailForSignIn"))
+      .catch((error) => alert("Ошибка входа по ссылке: " + error.message));
   }
 }
-
-// ================= ВЫХОД =================
 
 document.getElementById("logout-btn")?.addEventListener("click", () => {
   signOut(auth).catch((error) => console.error("Ошибка выхода:", error));
 });
-
-// ================= БАЗА ДАННЫХ И СИНХРОНИЗАЦИЯ UI =================
 
 const itemsList = document.getElementById("items-list");
 const addForm = document.getElementById("add-form");
@@ -231,7 +162,6 @@ const addForm = document.getElementById("add-form");
 onAuthStateChanged(auth, (user) => {
   if (user) {
     document.body.classList.add("logged-in");
-    console.log("Авторизован:", user.uid);
     loadItems();
   } else {
     document.body.classList.remove("logged-in");
@@ -242,15 +172,12 @@ onAuthStateChanged(auth, (user) => {
 });
 
 function loadItems() {
-  const itemsRef = ref(db, "items");
-
-  onValue(itemsRef, (snapshot) => {
+  onValue(ref(db, "items"), (snapshot) => {
     if (!itemsList) return;
     itemsList.innerHTML = "";
     const data = snapshot.val();
-
     if (data) {
-      Object.entries(data).forEach(([key, item]) => {
+      Object.values(data).forEach((item) => {
         const li = document.createElement("li");
         li.innerHTML = `<strong>${item.name}</strong><br>${item.desc}`;
         itemsList.appendChild(li);
@@ -264,31 +191,16 @@ function loadItems() {
 if (addForm) {
   addForm.addEventListener("submit", (e) => {
     e.preventDefault();
-
-    if (!auth.currentUser) {
-      alert("Ошибка: сначала войдите в аккаунт!");
-      return;
-    }
-
+    if (!auth.currentUser) return alert("Ошибка: сначала войдите в аккаунт!");
     const name = document.getElementById("item-name").value.trim();
     const desc = document.getElementById("item-desc").value.trim();
-
     if (!name || !desc) return;
 
-    const itemsRef = ref(db, "items");
-    push(itemsRef, {
-      name: name,
-      desc: desc,
+    push(ref(db, "items"), {
+      name, desc,
       author: auth.currentUser.uid,
       createdAt: serverTimestamp()
-    })
-      .then(() => {
-        console.log("Запись добавлена");
-        addForm.reset();
-      })
-      .catch((error) => {
-        console.error("Ошибка добавления:", error.code);
-        alert("Не удалось добавить запись: " + error.message);
-      });
+    }).then(() => addForm.reset())
+      .catch((error) => alert("Не удалось добавить запись: " + error.message));
   });
 }
