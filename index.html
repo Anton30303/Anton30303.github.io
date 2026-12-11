@@ -3,158 +3,63 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Firebase Auth & DB</title>
-    <style>
-        body { font-family: sans-serif; margin: 30px; background-color: #f9f9f9; color: #333; }
-        .hidden { display: none; }
-        .btn { padding: 10px 20px; margin: 5px; cursor: pointer; border: none; border-radius: 4px; font-weight: bold; }
-        .auth-container { margin-bottom: 20px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .db-container { border-top: 1px solid #ccc; padding-top: 20px; margin-top: 20px; }
-        ul { list-style-type: square; padding-left: 20px; }
-        li { margin: 8px 0; background: white; padding: 8px; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-        input { padding: 10px; width: 250px; border: 1px solid #ccc; border-radius: 4px; }
-    </style>
+    <title>Neon Firebase Auth & DB</title>
+    <!-- Подключаем ваш новый CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Иконка для favicon (чтобы не было ошибки 404) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
 </head>
 <body>
 
-    <h2>Firebase Интеграция: Auth + Realtime DB</h2>
+    <!-- Заголовок (исчезает после входа) -->
+    <h1 id="login-title">Вход в систему</h1>
 
     <!-- БЛОК АВТОРИЗАЦИИ -->
-    <div class="auth-container">
-        <div id="unauth-block">
-            <button id="btn-github" class="btn" style="background: #24292e; color: white;">Войти через GitHub</button>
-            <button id="btn-google" class="btn" style="background: #4285f4; color: white;">Войти через Google</button>
+    <div id="auth-block">
+        <div class="github-login-row">
+            <select id="github-login-mode">
+                <option value="redirect">Без всплывающего окна</option>
+                <option value="popup">С всплывающим окном</option>
+            </select>
+            <button id="github-login-btn">Войти через GitHub</button>
         </div>
-        
-        <div id="auth-block" class="hidden">
-            <p>Привет, <b id="user-name">Гость</b>! (<span id="user-email"></span>)</p>
-            <button id="btn-logout" class="btn" style="background: #ea4335; color: white;">Выйти</button>
+
+        <button id="google-login-btn">Войти через Google</button>
+        <button id="email-toggle-btn">Войти через Email</button>
+
+        <!-- Панель Email -->
+        <div id="email-panel">
+            <h3>Вход по Email</h3>
+            <input type="email" id="email-link-input" placeholder="Ваш Email" autocomplete="email">
+            <input type="password" id="password-input" placeholder="Пароль (для входа/регистрации)" autocomplete="current-password">
+            
+            <button id="email-password-login-btn">Войти с паролем</button>
+            <button id="email-register-btn">Зарегистрироваться</button>
+            <button id="passwordless-btn">Войти без пароля (ссылка на почту)</button>
+            
+            <div id="email-panel-msg"></div>
+            <button id="email-back-btn" class="back-btn">← Назад</button>
         </div>
     </div>
 
-    <!-- БЛОК РАБОТЫ С БАЗОЙ ДАННЫХ -->
-    <div id="db-block" class="db-container hidden">
-        <h3>Добавить запись в Realtime Database</h3>
-        <form id="todo-form">
-            <input type="text" id="todo-input" placeholder="Введите сообщение..." required>
-            <button type="submit" class="btn" style="background: #4caf50; color: white;">Добавить</button>
+    <!-- БЛОК ДАННЫХ (появляется после входа) -->
+    <div id="app-content">
+        <button id="logout-btn">Выйти</button>
+
+        <form id="add-form">
+            <h3>Добавить запись</h3>
+            <input type="text" id="item-name" placeholder="Название" required>
+            <input type="text" id="item-desc" placeholder="Описание" required>
+            <button type="submit">Добавить в БД</button>
         </form>
 
         <h3>Список данных из БД:</h3>
-        <ul id="data-list"></ul>
+        <ul id="items-list"></ul>
     </div>
 
-    <!-- ПОДКЛЮЧЕНИЕ СТАБИЛЬНЫХ БИБЛИОТЕК FIREBASE V8 (COMPAT) -->
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
+    <!-- Подключаем ваш скрипт с логикой -->
+    <!-- ВАЖНО: type="module" обязателен для Firebase v9+ -->
+    <script type="module" src="script2.js"></script>
 
-    <script>
-        // КОНФИГУРАЦИЯ FIREBASE (!!! ОБЯЗАТЕЛЬНО ЗАМЕНИТЕ НА ВАШИ КЛЮЧИ ИЗ КОНСОЛИ !!!)
-        const firebaseConfig = {
-            apiKey: "ВАШ_API_KEY",
-            authDomain: "ВАШ_PROJECT_://firebaseapp.com",
-            databaseURL: "https://ВАШ_PROJECT_://firebaseio.com", 
-            projectId: "ВАШ_PROJECT_ID",
-            storageBucket: "ВАШ_PROJECT_://appspot.com",
-            messagingSenderId: "ВАШ_ОТПРАВИТЕЛЬ",
-            appId: "ВАШ_APP_ID"
-        };
-
-        // Инициализация Firebase
-        firebase.initializeApp(firebaseConfig);
-        
-        const auth = firebase.auth();
-        const db = firebase.database();
-
-        // Провайдеры авторизации
-        const googleProvider = new firebase.auth.GoogleAuthProvider();
-        const githubProvider = new firebase.auth.GithubAuthProvider();
-
-        // DOM элементы страницы
-        const unauthBlock = document.getElementById('unauth-block');
-        const authBlock = document.getElementById('auth-block');
-        const dbBlock = document.getElementById('db-block');
-        const userName = document.getElementById('user-name');
-        const userEmail = document.getElementById('user-email');
-        const dataList = document.getElementById('data-list');
-        const todoForm = document.getElementById('todo-form');
-        const todoInput = document.getElementById('todo-input');
-
-        // Вход через GitHub
-        document.getElementById('btn-github').addEventListener('click', () => {
-            auth.signInWithPopup(githubProvider).catch(err => alert("Ошибка GitHub: " + err.message));
-        });
-
-        // Вход через Google
-        document.getElementById('btn-google').addEventListener('click', () => {
-            auth.signInWithPopup(googleProvider).catch(err => alert("Ошибка Google: " + err.message));
-        });
-
-        // Выход из аккаунта
-        document.getElementById('btn-logout').addEventListener('click', () => {
-            auth.signOut().catch(err => alert("Ошибка при выходе: " + err.message));
-        });
-
-        // Отслеживание состояния авторизации (Вошел / Вышел)
-        auth.onAuthStateChanged((user) => {
-            if (user) {
-                userName.textContent = user.displayName || "Пользователь";
-                userEmail.textContent = user.email || "";
-                
-                unauthBlock.classList.add('hidden');
-                authBlock.classList.remove('hidden');
-                dbBlock.classList.remove('hidden');
-                
-                loadDatabaseData(); // Запускаем чтение базы
-            } else {
-                unauthBlock.classList.remove('hidden');
-                authBlock.classList.add('hidden');
-                dbBlock.classList.add('hidden');
-                dataList.innerHTML = '';
-            }
-        });
-
-        // Отправка данных в Realtime Database
-        todoForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const text = todoInput.value.trim();
-            if (!text) return;
-
-            // Узел 'messages' в вашей БД
-            const messagesRef = db.ref('messages');
-            
-            messagesRef.push({
-                text: text,
-                author: auth.currentUser.displayName || auth.currentUser.email || "Аноним",
-                timestamp: firebase.database.ServerValue.TIMESTAMP
-            }).then(() => {
-                todoInput.value = ''; // Очищаем поле
-            }).catch(err => alert("Ошибка записи в БД: " + err.message));
-        });
-
-        // Чтение данных из Realtime Database в реальном времени
-        function loadDatabaseData() {
-            const messagesRef = db.ref('messages');
-            
-            messagesRef.on('value', (snapshot) => {
-                dataList.innerHTML = ''; 
-                
-                if (snapshot.exists()) {
-                    const data = snapshot.val();
-                    Object.keys(data).forEach(key => {
-                        const item = data[key];
-                        const li = document.createElement('li');
-                        li.innerHTML = `<strong>${item.author}:</strong> ${item.text}`;
-                        dataList.appendChild(li);
-                    });
-                } else {
-                    dataList.innerHTML = '<li>База данных пока пуста. Добавьте первую запись!</li>';
-                }
-            }, (error) => {
-                console.error("Ошибка чтения БД:", error);
-            });
-        }
-    </script>
 </body>
 </html>
