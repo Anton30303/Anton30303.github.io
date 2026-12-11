@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Firebase Auth & DB</title>
-    <!-- Подключаем ваш новый CSS -->
-    <link rel="stylesheet" href="style.css">
-    <!-- Иконка для favicon (чтобы не было ошибки 404) -->
+    <title>Neon Firebase App</title>
+    <!-- Иконка для вкладки браузера (чтобы не было ошибки 404) -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <!-- Подключаем наш CSS -->
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -18,20 +18,21 @@
     <div id="auth-block">
         <div class="github-login-row">
             <select id="github-login-mode">
-                <option value="redirect">Без всплывающего окна</option>
-                <option value="popup">С всплывающим окном</option>
+                <option value="redirect">GitHub: Без всплывающего окна</option>
+                <option value="popup">GitHub: С всплывающим окном</option>
             </select>
             <button id="github-login-btn">Войти через GitHub</button>
         </div>
 
         <button id="google-login-btn">Войти через Google</button>
+        
         <button id="email-toggle-btn">Войти через Email</button>
 
-        <!-- Панель Email -->
+        <!-- Панель Email (скрыта по умолчанию) -->
         <div id="email-panel">
             <h3>Вход по Email</h3>
             <input type="email" id="email-link-input" placeholder="Ваш Email" autocomplete="email">
-            <input type="password" id="password-input" placeholder="Пароль (для входа/регистрации)" autocomplete="current-password">
+            <input type="password" id="password-input" placeholder="Пароль" autocomplete="current-password">
             
             <button id="email-password-login-btn">Войти с паролем</button>
             <button id="email-register-btn">Зарегистрироваться</button>
@@ -47,18 +48,17 @@
         <button id="logout-btn">Выйти</button>
 
         <form id="add-form">
-            <h3>Добавить запись</h3>
+            <h3>Добавить запись в БД</h3>
             <input type="text" id="item-name" placeholder="Название" required>
             <input type="text" id="item-desc" placeholder="Описание" required>
-            <button type="submit">Добавить в БД</button>
+            <button type="submit">Сохранить</button>
         </form>
 
         <h3>Список данных из БД:</h3>
         <ul id="items-list"></ul>
     </div>
 
-    <!-- Подключаем ваш скрипт с логикой -->
-    <!-- ВАЖНО: type="module" обязателен для Firebase v9+ -->
+    <!-- Подключаем скрипт (type="module" обязателен для Firebase v9+) -->
     <script type="module" src="script2.js"></script>
 
 </body>
