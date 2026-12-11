@@ -25,14 +25,14 @@ import {
 // ================= КОНФИГУРАЦИЯ =================
 // Ключи взяты с вашего скриншота
 const firebaseConfig = {
-    apiKey: "AIzaSyBFqj14hDzC5gMYhjiGRei3ieOKkl12jkk",
-    authDomain: "eirion-e33e6.firebaseapp.com",
-    databaseURL: "https://eirion-e33e6-default-rtdb.firebaseio.com",
-    projectId: "eirion-e33e6",
-    storageBucket: "eirion-e33e6.firebasestorage.app",
-    messagingSenderId: "124485171591",
-    appId: "1:124485171591:web:aa381f08f75c4a5994bb22",
-    measurementId: "G-2ZFNT68R04"
+   apiKey: "AIzaSyBFqj14hDzC5gMYhjiGRei3ieOKkll2jkk",
+  authDomain: "ierihon-e33e6.firebaseapp.com",
+  databaseURL: "https://ierihon-e33e6-default-rtdb.firebaseio.com",
+  projectId: "ierihon-e33e6",
+  storageBucket: "ierihon-e33e6.firebasestorage.app",
+  messagingSenderId: "124485171591",
+  appId: "1:124485171591:web:aa381f08f75c4a5994bb22",
+  measurementId: "G-2ZFNT68R04"
 };
 
 const app = initializeApp(firebaseConfig);
